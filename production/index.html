@@ -5488,7 +5488,7 @@ function renderManagement(){
  coachingTable.innerHTML=`<thead><tr><th>Processor</th><th>Focus</th><th>Note</th><th>Assigned</th><th>Target</th><th>Before → After Impact</th><th>Status</th><th>Action</th></tr></thead><tbody>${sharedStore.coaching.length?sharedStore.coaching.map(ca=>`<tr data-id="${ca.id}"><td><b>${esc(ca.processor)}</b></td><td>${esc(ca.theme||"General")}</td><td>${esc(ca.note)}</td><td>${esc(displayDate(ca.assignedDate))}</td><td>${esc(displayDate(ca.targetDate))}</td><td>${coachingImpactHtml(ca)}</td><td><select class="coach-status"><option ${ca.status==="Open"?"selected":""}>Open</option><option ${ca.status==="Completed"?"selected":""}>Completed</option></select></td><td><button class="btn primary coach-save">Save</button> <button class="btn danger small coach-delete">Delete</button></td></tr>`).join(""):`<tr><td colspan="8" class="empty">No coaching action.</td></tr>`}</tbody>`;
  const entities=[...new Set(sharedStore.audit.map(a=>a.entity).filter(Boolean))].sort(),curEntity=auditEntityFilter.value;auditEntityFilter.innerHTML=`<option value="">All Entities</option>`+entities.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");auditEntityFilter.value=entities.includes(curEntity)?curEntity:"";renderAuditList();restoreManagementDrafts()
 }
-async function afterManagementChange(){await postWriteSync([renderManagement])}
+async function afterManagementChange(){await postWriteSync([renderManagement]);try{renderMonthlyProcessorAwards()}catch(e){console.warn('Monthly award refresh after management update failed:',e)}}
 async function manageConfig(entity,action,id,payload){
  if(!window.dailyOverviewAdminAction){alert("Secure management service is not ready.");return false}
  try{
