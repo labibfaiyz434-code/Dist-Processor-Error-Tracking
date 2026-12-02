@@ -4998,20 +4998,9 @@ async function ensureMonthlyAwardSnapshot(month){
      }else throw created.error;
     }else data=created.data;
    }
-  }else if(data&&monthlyAwardCanManage()&&Number(data.min_processed)!==qualityMinVolume()){
-   const ranked=monthlyAwardRanking(month),now=new Date().toISOString();
-   const row={...monthlyAwardSnapshotRow(month,ranked),finalized_at:now,finalized_by:viewer.id,updated_at:now};
-   const refreshed=await client.from("quality_monthly_processor_awards").update(row)
-    .eq("award_month",monthlyAwardMonthDate(month)).eq("min_processed",data.min_processed)
-    .select(columns).maybeSingle();
-   if(refreshed.error)throw refreshed.error;
-   if(refreshed.data)data=refreshed.data;
-   else{
-    const retry=await client.from("quality_monthly_processor_awards").select(columns).eq("award_month",monthlyAwardMonthDate(month)).maybeSingle();
-    if(retry.error)throw retry.error;
-    data=retry.data;
-   }
   }
+  // A saved monthly award is a frozen snapshot. Later global setting changes
+  // must never recalculate or overwrite this month's eligibility or ranking.
   monthlyAwardState.snapshot=data||null;
   monthlyAwardState.imageUrl=data?await monthlyAwardSignedImage(data):"";
   monthlyAwardState.winnerNote="";monthlyAwardState.winnerNoteUpdatedAt="";
@@ -5167,7 +5156,7 @@ function renderMonthlyProcessorAwards(){
  const viewer=window.dailyOverviewCurrentUser;if(!viewer){stage.innerHTML=`<div class="monthly-awards-waiting"><b>${esc(monthlyAwardLabel(awardMonth))}</b>Sign in to load the frozen monthly award.</div>`;return}
  if(!monthlyAwardState.loaded){stage.innerHTML=`<div class="monthly-awards-waiting"><b>${esc(monthlyAwardLabel(awardMonth))}</b>${monthlyAwardState.loading?"Loading frozen monthly award…":"Preparing monthly award snapshot…"}</div>`;if(!monthlyAwardState.loading)setTimeout(()=>ensureMonthlyAwardSnapshot(awardMonth),0);return}
  if(monthlyAwardState.error){stage.innerHTML=`<div class="monthly-awards-waiting"><b>Monthly award setup is not ready.</b>${esc(monthlyAwardState.error)}<br><small>Run the Monthly Processor Awards SQL migration once, then refresh.</small></div>`;return}
- const snap=monthlyAwardState.snapshot;if(snap&&monthlyAwardCanManage()&&Number(snap.min_processed)!==qualityMinVolume()){monthlyAwardState.loaded=false;stage.innerHTML=`<div class="monthly-awards-waiting"><b>${esc(monthlyAwardLabel(awardMonth))}</b>Minimum processed threshold changed. Recalculating the monthly award…</div>`;if(!monthlyAwardState.loading)setTimeout(()=>ensureMonthlyAwardSnapshot(awardMonth),0);return}if(!snap){const ranked=monthlyAwardRanking(awardMonth),minVol=qualityMinVolume();stage.innerHTML=`<div class="monthly-awards-waiting"><b>${esc(monthlyAwardLabel(awardMonth))}</b>${ranked.length?"Waiting for System Owner/Admin to finalize this monthly award snapshot.":`No processor reached the minimum ${minVol} processed threshold for this month.`}</div>`;return}
+ const snap=monthlyAwardState.snapshot;if(!snap){const ranked=monthlyAwardRanking(awardMonth),minVol=qualityMinVolume();stage.innerHTML=`<div class="monthly-awards-waiting"><b>${esc(monthlyAwardLabel(awardMonth))}</b>${ranked.length?"Waiting for System Owner/Admin to finalize this monthly award snapshot.":`No processor reached the minimum ${minVol} processed threshold for this month.`}</div>`;return}
  const group=`<div class="monthly-awards-group">${monthlyAwardWinnerCard(snap.winner)}<div class="monthly-award-secondary-stack">${monthlyAwardSecondaryCard(snap.second_place,1)}${monthlyAwardSecondaryCard(snap.third_place,2)}</div></div>`;stage.innerHTML=`<div class="monthly-awards-track" aria-label="${esc(monthlyAwardLabel(awardMonth))}">${group}</div>`;startMonthlyAwardMotion()
 }
 window.addEventListener("daily-overview-session-ready",()=>{monthlyAwardState.loaded=false;monthlyAwardState.error="";renderMonthlyProcessorAwards()});window.addEventListener("daily-overview-session-ended",()=>{stopMonthlyAwardMotion();monthlyAwardState.snapshot=null;monthlyAwardState.imageUrl="";monthlyAwardState.winnerNote="";monthlyAwardState.winnerNoteUpdatedAt="";monthlyAwardState.loaded=false;renderMonthlyProcessorAwards()});
