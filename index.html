@@ -7553,6 +7553,40 @@ System Owner will NOT approve or deny this request. The Team Lead will make the 
 })();
 </script>
 <script>
+/* DAILY OVERVIEW — Virtual Game Zone */
+(()=>{
+ const root=document.getElementById('easy-access');if(!root)return;
+ const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let viewer=window.dailyOverviewCurrentUser||null,players=[],wallet=0,activeRound=null,history=[],channel=null,loading=false;
+ const db=()=>window.dailyOverviewGetClient?.();
+ const money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+ const playerName=id=>players.find(x=>x.user_id===id)?.display_name||'Player';
+ function note(id,msg,bad=false){const el=$(id);if(el){el.textContent=msg;el.style.color=bad?'#d04444':''}}
+ function renderWallet(){$('gzMyBalance').textContent=money(wallet);$('gzMyName').textContent=viewer?.name||viewer?.email||'Your account'}
+ function renderPlayerOptions(){const a=$('gzPlayerA'),b=$('gzPlayerB');if(!a||!b)return;const va=a.value,vb=b.value,opts='<option value="">Select Player</option>'+players.map(p=>'<option value="'+safe(p.user_id)+'">'+safe(p.display_name)+' • '+safe(p.email||p.initial||'')+'</option>').join('');a.innerHTML=opts;b.innerHTML=opts;if(players.some(p=>p.user_id===va))a.value=va;if(players.some(p=>p.user_id===vb))b.value=vb}
+ function renderBoard(){const host=$('gzBoardWrap');if(!activeRound){host.innerHTML='<div class="gz-empty">🎲 Your game board will appear here.</div>';return}const r=activeRound,total=Number(r.target_number),rows=Math.ceil(total/5);let html='<div class="gz-board">';for(let row=rows-1;row>=0;row--){let nums=Array.from({length:Math.min(5,total-row*5)},(_,i)=>row*5+i+1);if((rows-1-row)%2===1)nums.reverse();html+='<div class="gz-board-row">'+nums.map(n=>'<div class="gz-cell '+(n===total?'target':'')+'"><span>'+n+(n===total?' ★':'')+'</span><div class="gz-tokens">'+(Number(r.position_a||0)===n?'<i class="gz-token a">A</i>':'')+(Number(r.position_b||0)===n?'<i class="gz-token b">B</i>':'')+'</div></div>').join('')+'</div>'}host.innerHTML=html+'</div>'}
+ function renderGame(){const r=activeRound,m1=$('gzMove1'),m2=$('gzMove2');if(!r){$('gzGameInfo').textContent='No active round. Start a new game to play.';$('gzTurnPill').textContent='Waiting for game';$('gzScoreRow').innerHTML='';renderBoard();m1.disabled=m2.disabled=true;return}
+  const aPos=Number(r.position_a||0),bPos=Number(r.position_b||0),pot=Number(r.player_a_bet)+Number(r.player_b_bet);
+  $('gzGameInfo').textContent=playerName(r.player_a_id)+' vs '+playerName(r.player_b_id)+' • Target: '+r.target_number+' • Pot: '+money(pot);
+  $('gzTurnPill').textContent=r.status==='completed'?'🏆 '+playerName(r.winner_id)+' won':(r.current_player_id===viewer?.id?'Your turn':playerName(r.current_player_id)+'’s turn');
+  $('gzScoreRow').innerHTML=[['A',r.player_a_id,r.player_a_bet,aPos],['B',r.player_b_id,r.player_b_bet,bPos]].map(x=>'<div class="gz-player-score '+(r.current_player_id===x[1]&&r.status==='active'?'active':'')+'"><div><b>'+safe(playerName(x[1]))+'</b><small>Player '+x[0]+' • Bet '+money(x[2])+'</small></div><b>'+x[3]+' / '+r.target_number+'</b></div>').join('');
+  const pos=r.current_player_id===r.player_a_id?aPos:bPos,canMove=r.status==='active'&&r.current_player_id===viewer?.id;
+  m1.disabled=!canMove||pos+1>Number(r.target_number);m2.disabled=!canMove||pos+2>Number(r.target_number);
+  $('gzMoveNote').textContent=r.status==='completed'?'Winner: '+playerName(r.winner_id)+'. The virtual pot has been credited.':canMove?'Choose Move 1 or Move 2. You cannot pass the target number.':'Waiting for '+playerName(r.current_player_id)+' to make a move.';
+  renderBoard()
+ }
+ function renderHistory(){$('gzHistory').innerHTML=history.length?history.map(r=>'<div class="gz-history-row"><div><b>'+safe(playerName(r.player_a_id))+' vs '+safe(playerName(r.player_b_id))+'</b><small>Target '+r.target_number+' • Pot '+money(Number(r.player_a_bet)+Number(r.player_b_bet))+' • '+new Date(r.created_at).toLocaleString()+'</small></div><b>'+(r.status==='completed'?'🏆 '+safe(playerName(r.winner_id)):'In progress')+'</b></div>').join(''):'<div class="gz-empty">No games yet.</div>'}
+ async function load(){if(loading)return;const client=db();if(!viewer||!client){note('gzWalletNote','Sign in to use Game Zone.',true);return}loading=true;try{const uid=viewer.id;const results=await Promise.all([client.rpc('quality_game_list_players'),client.from('quality_game_wallets').select('balance').eq('user_id',uid).maybeSingle(),client.from('quality_game_rounds').select('*').or('player_a_id.eq.'+uid+',player_b_id.eq.'+uid).eq('status','active').order('created_at',{ascending:false}).limit(1),client.from('quality_game_rounds').select('*').or('player_a_id.eq.'+uid+',player_b_id.eq.'+uid).order('created_at',{ascending:false}).limit(12)]);for(const x of results)if(x.error)throw x.error;players=results[0].data||[];wallet=Number(results[1].data?.balance||0);activeRound=results[2].data?.[0]||null;history=results[3].data||[];renderPlayerOptions();renderWallet();renderGame();renderHistory();subscribe()}catch(e){note('gzWalletNote',e.message||String(e),true);toast(e.message||'Could not load Game Zone.',true)}finally{loading=false}}
+ async function topup(){const amount=Number($('gzTopupAmount').value),button=$('gzTopup');if(!Number.isFinite(amount)||amount<=0){note('gzWalletNote','Enter a valid amount.',true);return}button.disabled=true;try{const {data,error}=await db().rpc('quality_game_topup',{p_amount:amount});if(error)throw error;wallet=Number(data||0);$('gzTopupAmount').value='';renderWallet();note('gzWalletNote',money(amount)+' virtual credits added to your balance.')}catch(e){note('gzWalletNote',e.message||String(e),true)}finally{button.disabled=false}}
+ async function start(){const a=$('gzPlayerA').value,b=$('gzPlayerB').value,betA=Number($('gzBetA').value),betB=Number($('gzBetB').value),button=$('gzStart');if(!a||!b||a===b){note('gzStartNote','Select two different registered users.',true);return}if(betA<=0||betB<=0||!Number.isFinite(betA)||!Number.isFinite(betB)){note('gzStartNote','Enter valid bets for both players.',true);return}button.disabled=true;try{const {data,error}=await db().rpc('quality_game_create',{p_player_a:a,p_player_b:b,p_bet_a:betA,p_bet_b:betB});if(error)throw error;note('gzStartNote','Toss complete! Target '+data.target_number+'. First turn: '+playerName(data.current_player_id)+'.');await load()}catch(e){note('gzStartNote',e.message||String(e),true)}finally{button.disabled=false}}
+ async function move(steps){const button=$('gzMove'+steps);button.disabled=true;try{const {error}=await db().rpc('quality_game_move',{p_round_id:activeRound.id,p_steps:steps});if(error)throw error;await load()}catch(e){note('gzMoveNote',e.message||String(e),true);await load()}finally{button.disabled=false}}
+ function subscribe(){if(channel||!db())return;channel=db().channel('daily-overview-game-zone').on('postgres_changes',{event:'*',schema:'public',table:'quality_game_wallets'},()=>load()).on('postgres_changes',{event:'*',schema:'public',table:'quality_game_rounds'},()=>load()).subscribe()}
+ function cleanup(){if(channel&&db())db().removeChannel(channel);channel=null;viewer=null;players=[];wallet=0;activeRound=null;history=[]}
+ $('gzTopup')?.addEventListener('click',topup);$('gzStart')?.addEventListener('click',start);$('gzMove1')?.addEventListener('click',()=>move(1));$('gzMove2')?.addEventListener('click',()=>move(2));$('gzRefresh')?.addEventListener('click',load);
+ window.addEventListener('daily-overview-session-ready',e=>{viewer=e.detail;load()});window.addEventListener('daily-overview-session-ended',cleanup);window.dailyOverviewGameZone={load};if(viewer)renderWallet()
+})();
+</script>
+<script>
 /* DAILY OVERVIEW — isolated Mandatory Leave Control. Does not modify existing leave workflow. */
 (()=>{
  const panel=document.getElementById('mgmt-mandatory-leave');if(!panel)return;
