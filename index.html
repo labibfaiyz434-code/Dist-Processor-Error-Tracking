@@ -1957,6 +1957,35 @@ body.dark #anonymous-voice .av-privacy,body.dark #anonymous-voice .av-composer,b
 #easy-access .ea-workspace-panel.active{display:block}
 #easy-access .ea-workspace-panel[data-ea-workspace-panel="home"].active{display:grid;gap:14px}
 .ea-top-tab-increment.active{background:linear-gradient(135deg,#6e39ff,#d037ff 55%,#ff5ca8);border-color:transparent;box-shadow:0 6px 18px rgba(151,59,255,.28)}
+.ea-top-tab-game.active{background:linear-gradient(135deg,#087e75,#21a68c);border-color:transparent}
+#easy-access .ea-workspace-panel[data-ea-workspace-panel="game"].active{display:block}
+#easy-access .game-zone{display:grid;gap:14px;color:var(--text)}
+#easy-access .gz-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:17px;background:var(--card)}
+#easy-access .gz-kicker{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#0d9988}
+#easy-access .gz-head h2{margin:5px 0;font-size:25px}#easy-access .gz-head p{margin:0;color:var(--muted);font-size:12px}
+#easy-access .gz-balance-card{min-width:160px;padding:12px 16px;border-radius:13px;background:linear-gradient(135deg,#073d3c,#087e75);color:#fff;display:grid;gap:3px}
+#easy-access .gz-balance-card span,#easy-access .gz-balance-card small{font-size:10px;opacity:.8}#easy-access .gz-balance-card strong{font-size:25px}
+#easy-access .gz-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}
+#easy-access .gz-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+#easy-access .gz-card h3{margin:0 0 6px;font-size:15px}#easy-access .gz-muted{margin:0 0 13px;color:var(--muted);font-size:11px}
+#easy-access .gz-wallet-add{display:flex;gap:8px}#easy-access .gz-wallet-add input,#easy-access .gz-create-grid input,#easy-access .gz-create-grid select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px}
+#easy-access .gz-create-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#easy-access .gz-create-grid label{display:grid;gap:5px;color:var(--muted);font-size:10px;font-weight:800}
+#easy-access .gz-start{margin-top:12px;width:100%}#easy-access .gz-note{margin-top:9px;color:var(--muted);font-size:10px;line-height:1.5}
+#easy-access .gz-game-card{overflow:hidden}#easy-access .gz-game-top,.gz-history-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#easy-access .gz-turn-pill{padding:7px 11px;border-radius:99px;background:rgba(13,153,136,.12);color:#0d9988;font-size:10px;font-weight:900}
+#easy-access .gz-score-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#easy-access .gz-player-score{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+#easy-access .gz-player-score.active{border-color:#0d9988;box-shadow:inset 0 0 0 1px #0d9988}#easy-access .gz-player-score small{display:block;color:var(--muted);font-size:9px}
+#easy-access .gz-board{display:grid;gap:5px;padding:12px;border-radius:13px;background:linear-gradient(145deg,#101d2d,#1c3444)}
+#easy-access .gz-board-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#easy-access .gz-cell{min-height:62px;padding:6px;border-radius:8px;background:#e9f4f0;color:#173d39;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;font-weight:900}
+#easy-access .gz-cell.target{background:#ffd66e;color:#5d3b00}#easy-access .gz-tokens{display:flex;gap:3px;flex-wrap:wrap}
+#easy-access .gz-token{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:8px}.gz-token.a{background:#2563eb}.gz-token.b{background:#e34b79}
+#easy-access .gz-controls{display:flex;justify-content:center;gap:9px;margin-top:13px}#easy-access .gz-controls button{min-width:120px}
+#easy-access .gz-empty{padding:20px;text-align:center;color:var(--muted);font-size:11px}
+#easy-access .gz-history-head{margin-bottom:10px}#easy-access .gz-history-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:11px}#easy-access .gz-history-row small{display:block;color:var(--muted);margin-top:3px}
+@media(max-width:760px){#easy-access .gz-head{align-items:flex-start;flex-direction:column}#easy-access .gz-grid{grid-template-columns:1fr}#easy-access .gz-wallet-add{flex-wrap:wrap}#easy-access .gz-cell{min-height:48px;padding:4px}#easy-access .gz-token{width:14px;height:14px;font-size:7px}}
+
 #easy-access .ea-workspace-panel[data-ea-workspace-panel="increment"].active{display:block}
 #easy-access .ea-increment-stage{position:relative;isolation:isolate;min-height:clamp(560px,72vh,790px);overflow:hidden;display:grid;place-items:center;border:1px solid rgba(173,126,255,.25);border-radius:26px;background:radial-gradient(circle at 50% 42%,rgba(134,66,255,.28),transparent 30%),linear-gradient(145deg,#080819 0%,#11102d 45%,#150a2c 100%);box-shadow:0 28px 80px rgba(21,9,55,.3);color:#fff}
 #easy-access .ea-increment-gridfx{position:absolute;inset:0;z-index:-4;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)}
@@ -2660,6 +2689,7 @@ body.dark .ct-birthday,body.dark .ct-event-card{background:#131d2e}.body.dark .c
     <button class="ea-top-tab" type="button" role="tab" aria-selected="false" data-ea-workspace-tab="rmd">RMD Calculator</button>
     <button class="ea-top-tab" type="button" role="tab" aria-selected="false" data-ea-workspace-tab="links">Shared Website Links &amp; Login IDs</button>
     <button class="ea-top-tab ea-top-tab-increment" type="button" role="tab" aria-selected="false" data-ea-workspace-tab="increment">✦ Next Increment</button>
+    <button class="ea-top-tab ea-top-tab-game" type="button" role="tab" aria-selected="false" data-ea-workspace-tab="game">🎮 Game Zone</button>
    </div>
    <div class="sub" id="topSub">Shared database not connected yet.</div>
  </div>
@@ -3348,7 +3378,17 @@ body.dark .ct-birthday,body.dark .ct-event-card{background:#131d2e}.body.dark .c
     </div>
    </section>
   </div>
-
+  <div class="ea-workspace-panel" data-ea-workspace-panel="game">
+   <section class="game-zone">
+    <div class="gz-head"><div><div class="gz-kicker">DAILY OVERVIEW • VIRTUAL PLAY</div><h2>🎮 Game Zone</h2><p>Play with virtual credits. No real money or deposits.</p></div><div class="gz-balance-card"><span>Your virtual balance</span><strong id="gzMyBalance">৳0</strong><small id="gzMyName">Loading account…</small></div></div>
+    <div class="gz-grid">
+     <div class="gz-card"><h3>My Virtual Wallet</h3><p class="gz-muted">Add virtual credits whenever you want. These have no cash value.</p><div class="gz-wallet-add"><input id="gzTopupAmount" type="number" min="1" max="1000000" step="1" placeholder="Amount (e.g. 100)"><button class="btn primary" id="gzTopup" type="button">+ Add Virtual Money</button></div><div class="gz-note" id="gzWalletNote">Only your own virtual balance can be increased.</div></div>
+     <div class="gz-card"><h3>Start a New Round</h3><p class="gz-muted">Choose two registered users and set each player's bet for this round.</p><div class="gz-create-grid"><label>Player A<select id="gzPlayerA"><option value="">Select Player A</option></select></label><label>Player A Bet<input id="gzBetA" type="number" min="1" step="1" value="10"></label><label>Player B<select id="gzPlayerB"><option value="">Select Player B</option></select></label><label>Player B Bet<input id="gzBetB" type="number" min="1" step="1" value="10"></label></div><button class="btn primary gz-start" id="gzStart" type="button">🪙 Toss &amp; Start Game</button><div class="gz-note" id="gzStartNote">Target number will be randomly selected from 20 to 40.</div></div>
+    </div>
+    <div class="gz-card gz-game-card"><div class="gz-game-top"><div><h3>Current Game</h3><p class="gz-muted" id="gzGameInfo">No active round. Start a new game to play.</p></div><div class="gz-turn-pill" id="gzTurnPill">Waiting for game</div></div><div class="gz-score-row" id="gzScoreRow"></div><div class="gz-board-wrap" id="gzBoardWrap"><div class="gz-empty">🎲 Your game board will appear here.</div></div><div class="gz-controls"><button class="btn" id="gzMove1" type="button" disabled>Move 1</button><button class="btn primary" id="gzMove2" type="button" disabled>Move 2</button></div><div class="gz-note" id="gzMoveNote">The player whose turn it is can move 1 or 2 squares. First to land exactly on the target wins.</div></div>
+    <div class="gz-card"><div class="gz-history-head"><h3>Recent Games</h3><button class="btn" id="gzRefresh" type="button">↻ Refresh</button></div><div id="gzHistory" class="gz-history"><div class="gz-empty">No games yet.</div></div></div>
+   </section>
+  </div>
   <div class="ea-credential-overlay" id="eaCredentialModal" aria-hidden="true">
    <div class="ea-credential-modal" role="dialog" aria-modal="true" aria-labelledby="eaCredentialTitle">
     <div class="ea-credential-modal-head"><div><h3 id="eaCredentialTitle">Add Existing Login ID</h3><div class="desc" id="eaCredentialLinkName">Shared Website Link</div></div><button class="btn" id="eaCredentialClose" type="button" aria-label="Close">×</button></div>
@@ -7499,10 +7539,10 @@ System Owner will NOT approve or deny this request. The Team Lead will make the 
  }
  const topTabs=q('eaTopTabs');
  function setWorkspaceTab(tab='home',options={load:true}){
-  const allowed=new Set(['home','rmd','links','increment']);if(!allowed.has(tab))tab='home';
+  const allowed=new Set(['home','rmd','links','increment','game']);if(!allowed.has(tab))tab='home';
   document.querySelectorAll('[data-ea-workspace-tab]').forEach(button=>{const active=button.dataset.eaWorkspaceTab===tab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
   root.querySelectorAll('[data-ea-workspace-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.eaWorkspacePanel===tab));
-  if(tab==='links'&&options.load)loadLinks();if(tab==='increment'&&options.load)loadIncrementTimer();
+  if(tab==='links'&&options.load)loadLinks();if(tab==='increment'&&options.load)loadIncrementTimer();if(tab==='game'&&options.load)window.dailyOverviewGameZone?.load?.();
  }
  function showWorkspaceTabs(show){topTabs?.classList.toggle('show',!!show)}
  topTabs?.addEventListener('click',event=>{const button=event.target.closest('[data-ea-workspace-tab]');if(button)setWorkspaceTab(button.dataset.eaWorkspaceTab)});
