@@ -319,7 +319,6 @@ async function bootApp(){
     tour.srcdoc=decode(TOUR_B64);
     let source=await loadBaseline();
     source=applyConcurrentAssignPatch(source);
-    source=applyConcurrentAssignPatch(source);
     // Add TourFlow to the existing permission editor and page permission map BEFORE original scripts execute.
     // TourFlow editing is owner-based; no role-wide edit permission controls are injected.
 
