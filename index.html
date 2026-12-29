@@ -372,6 +372,17 @@ function applyAuthBackupRestorePatch(source){
  ];
  for(const [from,to] of replacements){const n=source.split(from).length-1;if(n!==1)throw new Error('Auth restore patch mismatch ('+n+' matches): '+from.slice(0,90));source=source.replace(from,to);}
  source=source.replace("if(event==='SIGNED_OUT'){if(!authBusy)showLogin('Please sign in to continue.')}","if(event==='SIGNED_OUT'){clearAuthBackup();if(!authBusy)showLogin('Please sign in to continue.')}");
+
+ const bridgeAnchor="}\nlet refreshInProgress=false,uiRefreshPending=false;";
+ const bridgeReplacement="}\nwindow.dailyOverviewConnectDatabase=(...args)=>connectDatabase(...args);window.dailyOverviewSubscribeRealtime=()=>subscribeRealtime();window.dailyOverviewRender=()=>render();\nlet refreshInProgress=false,uiRefreshPending=false;";
+ const bridgeCount=source.split(bridgeAnchor).length-1;
+ if(bridgeCount!==1)throw new Error("Main app bridge insertion mismatch (found "+bridgeCount+")");
+ source=source.replace(bridgeAnchor,bridgeReplacement);
+ const startOld="const ok=await connectDatabase(false);if(ok){subscribeRealtime();try{render()}catch(e){console.error(e)}secureAssignInputs()}";
+ const startNew="const ok=await window.dailyOverviewConnectDatabase(false);if(ok){window.dailyOverviewSubscribeRealtime?.();try{window.dailyOverviewRender?.()}catch(e){console.error(e)}secureAssignInputs()}";
+ const startCount=source.split(startOld).length-1;
+ if(startCount!==1)throw new Error("Session startup bridge mismatch (found "+startCount+")");
+ source=source.replace(startOld,startNew);
  return source;
 }
 function applyAutoLoginRestorePatch(source){
