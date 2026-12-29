@@ -362,6 +362,17 @@ function applyTerminatedProcessorDeletionPatch(source){
  source=source.replace(anchor,listener+anchor);
  return source;
 }
+function applyAuthBackupRestorePatch(source){
+ const replacements=[
+  [" try{localStorage.removeItem('dailyOverviewAuthBackupV2')}catch(_){}\n function actionClient()", " const AUTH_BACKUP_KEY='dailyOverviewAuthBackupV2';\n function saveAuthBackup(session){try{if(!session?.access_token||!session?.refresh_token)return;localStorage.setItem(AUTH_BACKUP_KEY,JSON.stringify({access_token:session.access_token,refresh_token:session.refresh_token,expires_at:session.expires_at||null,saved_at:Date.now()}));if(session.user?.email)localStorage.setItem('dailyOverviewLastEmail',session.user.email)}catch(_){}}\n function clearAuthBackup(){try{localStorage.removeItem(AUTH_BACKUP_KEY)}catch(_){}}\n function readAuthBackup(){try{const raw=localStorage.getItem(AUTH_BACKUP_KEY);if(!raw)return null;const data=JSON.parse(raw);if(!data?.access_token||!data?.refresh_token)return null;return data}catch(_){return null}}\n function actionClient()"],
+  ["async function restoreSavedSession(){const client=actionClient();const result=await client.auth.getSession();if(result.error)console.warn('Session read warning',result.error);return result.data?.session||null}", "async function restoreSavedSession(){const client=actionClient();let result=await client.auth.getSession();if(result.error)console.warn('Session read warning',result.error);if(result.data?.session){saveAuthBackup(result.data.session);return result.data.session}const backup=readAuthBackup();if(!backup)return null;const restored=await client.auth.setSession({access_token:backup.access_token,refresh_token:backup.refresh_token});if(restored.error||!restored.data?.session){clearAuthBackup();return null}saveAuthBackup(restored.data.session);return restored.data.session}"],
+  ["if(!data.user||!data.session)throw new Error('Sign-in failed.');try{localStorage.setItem('dailyOverviewLastEmail',email)}catch(_){}", "if(!data.user||!data.session)throw new Error('Sign-in failed.');saveAuthBackup(data.session);try{localStorage.setItem('dailyOverviewLastEmail',email)}catch(_){}"],
+  ["actionClient().auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')", "actionClient().auth.onAuthStateChange((event,session)=>{if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='USER_UPDATED'))saveAuthBackup(session);if(event==='PASSWORD_RECOVERY')"]
+ ];
+ for(const [from,to] of replacements){const n=source.split(from).length-1;if(n!==1)throw new Error('Auth restore patch mismatch ('+n+' matches): '+from.slice(0,90));source=source.replace(from,to);}
+ source=source.replace("if(event==='SIGNED_OUT'){if(!authBusy)showLogin('Please sign in to continue.')}","if(event==='SIGNED_OUT'){clearAuthBackup();if(!authBusy)showLogin('Please sign in to continue.')}");
+ return source;
+}
 function applyAutoLoginRestorePatch(source){
  const find="if(!session?.user){showLogin();return}";
  const replacement="if(!session?.user){try{const savedEmail=localStorage.getItem('dailyOverviewLastEmail')||'';if(savedEmail&&q('authEmail')&&!q('authEmail').value)q('authEmail').value=savedEmail;}catch(_){}let credential=null;try{if(navigator.credentials?.get)credential=await navigator.credentials.get({password:true,mediation:'optional'});}catch(_){}if(credential?.id&&credential?.password){if(q('authEmail'))q('authEmail').value=credential.id;if(q('authPassword'))q('authPassword').value=credential.password;}const deadline=Date.now()+10000;while(Date.now()<deadline){const email=q('authEmail')?.value?.trim()||'';const password=q('authPassword')?.value||'';if(email&&password){await signIn();return;}await new Promise(resolve=>setTimeout(resolve,150));}showLogin();return}";
@@ -378,7 +389,7 @@ async function bootApp(){
     source=applyStateTaxPatch(source);
     source=applyQualityRankingEligibilityPatch(source);
     source=applyTerminatedProcessorDeletionPatch(source);
-    source=applyAutoLoginRestorePatch(source);
+    source=applyAuthBackupRestorePatch(source);
     source=applySecurityAlertsPatch(source);
     // Add TourFlow to the existing permission editor and page permission map BEFORE original scripts execute.
     // TourFlow editing is owner-based; no role-wide edit permission controls are injected.
