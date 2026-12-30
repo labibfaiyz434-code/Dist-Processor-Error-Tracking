@@ -399,7 +399,7 @@ function start(){
  const user=window.dailyOverviewCurrentUser;if(!user||!roles.includes(user.role))return;
  if(observer)observer.disconnect();
  const host=document.getElementById('lvOpenList');if(!host)return;
- observer=new MutationObserver(schedule);observer.observe(host,{childList:true,subtree:true});
+ observer=new MutationObserver(schedule);observer.observe(host,{childList:true});
  schedule();
 }
 window.addEventListener('daily-overview-session-ready',start);
