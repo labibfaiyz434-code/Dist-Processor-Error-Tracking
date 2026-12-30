@@ -368,7 +368,7 @@ function applyLeaveAbsenceControls(source){
 (()=>{let busy=false,timer=null,observer=null,lastUser='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roles=['System Owner','Admin','Team Lead'];
-function client(){return window.dailyOverviewGetClient?.()}
+function client(){return window.dailyOverviewGetClient?.()}\nconst style=document.createElement('style');style.textContent='.lv-absence-manager{margin-top:10px;padding:10px;border:1px solid #dce4f0;border-radius:10px;background:#f8faff}.lv-absence-head,.lv-absence-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.lv-absence-head{margin-bottom:7px;font-size:11px;color:#26334a}.lv-absence-head span,.lv-absence-row small{font-size:10px;color:#758198}.lv-absence-row{padding:6px 0;border-top:1px solid #e6ebf3;font-size:11px}.lv-absence-row span:first-child{display:flex;gap:6px;align-items:baseline}.lv-absence-row strong{font-size:10px}.lv-absence-row .absent{color:#a33c35}.lv-absence-row .voted{color:#25825b}.lv-absence-row .pending{color:#a06a16}.lv-absence-row button{font-size:10px;padding:5px 8px}';document.head.appendChild(style);
 async function refresh(){
  const user=window.dailyOverviewCurrentUser,role=user?.role;
  if(!user?.user_id&&!user?.id||!roles.includes(role)||busy)return;
