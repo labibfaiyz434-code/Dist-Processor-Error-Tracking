@@ -339,7 +339,7 @@ function applyBrowserAutoLoginPatch(source){
 
 function applyDbCompatibilityPatch(source){
  const anchor="window.dailyOverviewGetClient=actionClient;";
- const replacement="window.dailyOverviewGetClient=actionClient;\\n  // Compatibility bridge for scripts that resolve the shared Supabase client as db.\\n  try{Object.defineProperty(window,'db',{configurable:true,get:()=>actionClient(),set:value=>{db=value}})}catch(_){try{window.db=actionClient()}catch(__){}}";
+ const replacement="window.dailyOverviewGetClient=actionClient;try{Object.defineProperty(window,'db',{configurable:true,get:()=>actionClient(),set:value=>{db=value}})}catch(_){try{window.db=actionClient()}catch(__){}}";
  const count=source.split(anchor).length-1;
  if(count!==1)throw new Error("Database client compatibility patch mismatch (found "+count+", expected 1).");
  return source.replace(anchor,replacement);
