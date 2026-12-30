@@ -337,12 +337,29 @@ function applyBrowserAutoLoginPatch(source){
  return source.replace(before,after);
 }
 
-function applyDbCompatibilityPatch(source){
- const anchor="window.dailyOverviewGetClient=actionClient;";
- const replacement="window.dailyOverviewGetClient=actionClient;let dbCompatValue;try{Object.defineProperty(window,'db',{configurable:true,get:()=>dbCompatValue||actionClient(),set:value=>{dbCompatValue=value}})}catch(_){try{window.db=actionClient()}catch(__){}}";
+function applyMainDatabaseBridgePatch(source){
+ const anchor='function requireDb(){if(!dbConnected||!db){alert("Shared database is not connected yet.");return false}return true}';
+ const bridge='window.dailyOverviewMainClient=function(){if(!db){if(!window.supabase)throw new Error("Supabase library did not load.");db=window.supabase.createClient(AUTO_DB_URL,AUTO_DB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},realtime:{worker:true,heartbeatCallback:status=>{if(status==="disconnected")setTimeout(()=>db?.realtime?.connect?.(),250)}}})}return db};window.dailyOverviewConnectDatabase=connectDatabase;window.dailyOverviewSubscribeRealtime=subscribeRealtime;window.dailyOverviewStopRealtime=async()=>{if(realtimeChannel&&db){await db.removeChannel(realtimeChannel);realtimeChannel=null}};'+anchor;
  const count=source.split(anchor).length-1;
- if(count!==1)throw new Error("Database client compatibility patch mismatch (found "+count+", expected 1).");
- return source.replace(anchor,replacement);
+ if(count!==1)throw new Error("Main database bridge insertion mismatch (found "+count+", expected 1).");
+ return source.replace(anchor,bridge);
+}
+function applyAuthDbIsolationPatch(source){
+ const anchor="function actionClient(){if(!db){if(!window.supabase)throw new Error('Supabase library did not load.');db=window.supabase.createClient(AUTO_DB_URL,AUTO_DB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},realtime:{worker:true,heartbeatCallback:status=>{if(status==='disconnected')setTimeout(()=>db?.realtime?.connect?.(),250)}}})}return db}";
+ const replacement="function actionClient(){if(typeof window.dailyOverviewMainClient!=='function')throw new Error('Main database client bridge is unavailable.');return window.dailyOverviewMainClient()}";
+ const count=source.split(anchor).length-1;
+ if(count!==1)throw new Error("Authentication database client isolation mismatch (found "+count+", expected 1).");
+ source=source.replace(anchor,replacement);
+ const logoutAnchor="if(realtimeChannel&&db)await db.removeChannel(realtimeChannel);clearAuthBackup();await actionClient().auth.signOut({scope:'local'})";
+ const logoutReplacement="await window.dailyOverviewStopRealtime?.();clearAuthBackup();await actionClient().auth.signOut({scope:'local'})";
+ const logoutCount=source.split(logoutAnchor).length-1;
+ if(logoutCount!==1)throw new Error("Authentication logout client reference mismatch (found "+logoutCount+", expected 1).");
+ source=source.replace(logoutAnchor,logoutReplacement);
+ const connectAnchor="const ok=await connectDatabase(false);if(ok){subscribeRealtime();try{render()}catch(e){console.error(e)}secureAssignInputs()}";
+ const connectReplacement="const ok=await window.dailyOverviewConnectDatabase(false);if(ok){window.dailyOverviewSubscribeRealtime?.();try{window.render?.()}catch(e){console.error(e)}secureAssignInputs()}";
+ const connectCount=source.split(connectAnchor).length-1;
+ if(connectCount!==1)throw new Error("Authentication session startup bridge mismatch (found "+connectCount+", expected 1).");
+ return source.replace(connectAnchor,connectReplacement);
 }
 function applyQualityRankingEligibilityPatch(source){
  const updates=[
@@ -359,7 +376,7 @@ function applyQualityRankingEligibilityPatch(source){
  ["Choosing <b>Terminated</b> automatically removes the team and hides the processor from future Assign sheets; historical data remains untouched.","Choosing <b>Terminated</b> removes the team, hides the processor from future Assign sheets, and removes their pending leave-vote obligation. Historical data remains untouched. Use <b>Leave Vote → Not required</b> for active processors on other teams.",1],
  ["</style>","\n/* Leave-vote eligibility UI (scoped; no site-wide style changes). */\n#manageProcessorsTable .mp-vote{min-width:110px;max-width:142px;border-radius:7px;padding:7px 8px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line)}\n#manageProcessorsTable .mp-vote:disabled{opacity:.55;cursor:not-allowed}\n#manageProcessorsTable .mp-name-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:130px}\n#manageProcessorsTable .mp-name-wrap input{flex:1;min-width:110px}\n.mp-terminated-tag{display:inline-flex;align-items:center;max-width:100%;padding:3px 7px;border-radius:999px;border:1px solid #ecb7ad;background:#fff2ef;color:#9b2f24;font-size:10px;letter-spacing:.01em;font-weight:850;white-space:nowrap}\nbody.dark .mp-terminated-tag{background:#482823;color:#ffd7d0;border-color:#875149}\n#raUserList .mp-terminated-tag{margin-left:5px;vertical-align:middle}\n</style>",17]
  ];
- for(const [find,replacement,expected] of updates){const count=source.split(find).length-1;if(count!==expected)throw new Error('Processor management settings patch mismatch: '+find.slice(0,65)+' (found '+count+', expected '+expected+')');source=source.split(find).join(replacement)}
+ for(const [find,replacement,expected] of updates){const count=source.split(find).length-1;if(count!==expected)throw new Error('Processor management settings patch mismatch: '+find.slice(0,65)+' (found '+count+', expected '+expected+')');source=find==="</style>"?source.replace(find,replacement):source.split(find).join(replacement)}
  return source;
 }
 function applyTerminatedProcessorDeletionPatch(source){
@@ -436,7 +453,8 @@ async function bootApp(){
     source=applyConcurrentAssignPatch(source);
     source=applyStateTaxPatch(source);
     source=applyBrowserAutoLoginPatch(source);
-    source=applyDbCompatibilityPatch(source);
+    source=applyMainDatabaseBridgePatch(source);
+    source=applyAuthDbIsolationPatch(source);
     source=applyQualityRankingEligibilityPatch(source);
     // Temporarily keep the terminated-member deletion UI patch out of the runtime until its generated script passes syntax validation.
     source=applySecurityAlertsPatch(source);
