@@ -329,6 +329,14 @@ function applyLeaveVotingPatch(source){
   return source;
 }
 
+function applyBrowserAutoLoginPatch(source){
+ const before="(async()=>{try{const savedEmail=localStorage.getItem('dailyOverviewLastEmail')||'';if(savedEmail&&q('authEmail')&&!q('authEmail').value)q('authEmail').value=savedEmail}catch(_){}try{let session=await restoreSavedSession();if(!session?.user){showLogin();return}try{await startSession(session.user)}catch(firstError){const refreshed=await actionClient().auth.refreshSession();if(refreshed.error||!refreshed.data?.session?.user)throw firstError;session=refreshed.data.session;await startSession(session.user)}}catch(e){showLogin(e.message||String(e),true)}})();";
+ const after="(async()=>{try{const savedEmail=localStorage.getItem('dailyOverviewLastEmail')||'';if(savedEmail&&q('authEmail')&&!q('authEmail').value)q('authEmail').value=savedEmail}catch(_){}try{let session=await restoreSavedSession();if(session?.user){try{await startSession(session.user)}catch(firstError){const refreshed=await actionClient().auth.refreshSession();if(refreshed.error||!refreshed.data?.session?.user)throw firstError;session=refreshed.data.session;await startSession(session.user)}return}try{if(window.isSecureContext&&navigator.credentials?.get&&('PasswordCredential' in window)){const credential=await navigator.credentials.get({password:true,mediation:'silent'});if(credential?.id&&credential?.password){if(q('authEmail'))q('authEmail').value=credential.id;if(q('authPassword'))q('authPassword').value=credential.password;await signIn();return}}}catch(credentialError){console.info('Silent browser sign-in was unavailable; showing the login form.',credentialError)}showLogin()}catch(e){showLogin(e.message||String(e),true)}})();";
+ const count=source.split(before).length-1;
+ if(count!==1)throw new Error("Browser auto-login startup mismatch (found "+count+", expected 1).");
+ return source.replace(before,after);
+}
+
 function applyQualityRankingEligibilityPatch(source){
  const updates=[
  ["quality_processors:\"id,initial,display_name,team_id,status,join_date,status_date,assign_enabled,sort_order\"","quality_processors:\"id,initial,display_name,team_id,status,join_date,status_date,assign_enabled,quality_ranking_eligible,leave_vote_required,sort_order\"",1],
@@ -420,6 +428,7 @@ async function bootApp(){
     let source=await loadBaseline();
     source=applyConcurrentAssignPatch(source);
     source=applyStateTaxPatch(source);
+    source=applyBrowserAutoLoginPatch(source);
     source=applyQualityRankingEligibilityPatch(source);
     // Temporarily keep the terminated-member deletion UI patch out of the runtime until its generated script passes syntax validation.
     source=applySecurityAlertsPatch(source);
